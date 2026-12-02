@@ -35,9 +35,8 @@ export async function checkHealth() {
   return res.json();
 }
 
-export async function getLlmStatus(baseUrl) {
-  const query = baseUrl ? `?base_url=${encodeURIComponent(baseUrl)}` : "";
-  const res = await fetch(`${API_BASE}/llm-status${query}`);
+export async function getEngineStatus() {
+  const res = await fetch(`${API_BASE}/engine-status`);
   await handleResponse(res);
   return res.json();
 }
@@ -72,8 +71,6 @@ export async function parseCourseFile(fileOrFiles, options = {}) {
   }
 
   if (options.ocrMode) form.append("ocr_mode", options.ocrMode);
-  if (options.localBaseUrl) form.append("local_base_url", options.localBaseUrl);
-  if (options.localModel) form.append("local_model", options.localModel);
 
   const res = await fetch(`${API_BASE}/parse-document`, {
     method: "POST",

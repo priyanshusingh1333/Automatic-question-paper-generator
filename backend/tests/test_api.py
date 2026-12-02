@@ -203,41 +203,18 @@ def test_parse_scanned_image_only_pdf_ocr() -> None:
     assert len(data["chapters"]) >= 1
 
 
-def test_llm_status_and_local_ollama_generation_with_repair() -> None:
-    status_res = client.get("/api/llm-status")
+def test_engine_status_and_deterministic_generation() -> None:
+    status_res = client.get("/api/engine-status")
     assert status_res.status_code == 200
-    assert "ollama_running" in status_res.json()
+    status_data = status_res.json()
+    assert status_data["status"] == "ready"
+    assert "groq_configured" in status_data
 
     sample = client.get("/api/sample-course").json()
-    mock_ollama_status = {
-        "ollama_running": True,
-        "ollama_url": "http://127.0.0.1:11434",
-        "installed_models": ["qwen2.5vl:3b"],
-        "recommended_model": "qwen2.5vl:3b",
-        "vision_models": ["qwen2.5vl:3b"],
-        "recommended_vision_model": "qwen2.5vl:3b",
-        "gemini_env_configured": False,
-    }
-    mock_json_reply = """{
-      "questions": [
-        {
-          "slot_index": 1,
-          "bloom_level": "Remember",
-          "bloom_rationale": "Assesses factual recall of tokenization.",
-          "source_excerpt": "Tokenization splits raw text into subword units.",
-          "question_text": "What is the primary purpose of subword tokenization in NLP?",
-          "options": ["A. Compressing images", "B. Splitting text into subword units", "C. Sorting arrays", "D. Encrypting payloads"],
-          "correct_answer": "B. Splitting text into subword units",
-          "answer_explanation": "Subword tokenization breaks text into manageable units.",
-          "marking_scheme": ["1 mark for selecting B."]
-        }
-      ]
-    }"""
-
     payload = {
         "chapters": sample["chapters"],
         "constraints": {
-            "title": "Local LLM Exam",
+            "title": "Grounded NLP Exam",
             "subject": "NLP",
             "duration_minutes": 120,
             "question_types": [
@@ -246,22 +223,94 @@ def test_llm_status_and_local_ollama_generation_with_repair() -> None:
                 {"question_type": "Short Answer", "count": 5, "marks_each": 3},
             ],
             "difficulty_mix": {"easy_pct": 40, "medium_pct": 40, "hard_pct": 20},
-            "llm_provider": "ollama",
-            "local_model": "qwen2.5vl:3b",
+            "use_groq": False,
+        },
+    }
+
+    res = client.post("/api/generate-paper", json=payload)
+    assert res.status_code == 200, res.text
+    paper = res.json()
+    assert paper["total_questions"] == 20
+    assert paper["generation_mode"] == "grounded-nlp-engine"
+    assert paper["compliance"]["all_constraints_satisfied"] is True
+
+
+def test_groq_generation_and_topic_sort_with_error_fallback() -> None:
+    sample = client.get("/api/sample-course").json()
+    mock_groq_questions = {
+        "questions": [
+            {
+                "slot_index": 1,
+                "bloom_level": "Remember",
+                "bloom_rationale": "Checks factual understanding of tokenization.",
+                "source_excerpt": "Tokenization splits raw text into subword units.",
+                "question_text": "What does subword tokenization split raw text into?",
+                "options": [
+                    "Binary opcodes",
+                    "Subword units",
+                    "Pixel matrices",
+                    "Database rows",
+                ],
+                "correct_answer": "B",
+                "answer_explanation": "Subword tokenization breaks text into subword units.",
+                "marking_scheme": ["1 mark for selecting B."],
+            }
+        ]
+    }
+    payload = {
+        "chapters": sample["chapters"],
+        "constraints": {
+            "title": "Groq Accuracy Exam",
+            "subject": "NLP",
+            "duration_minutes": 120,
+            "question_types": [
+                {"question_type": "MCQ", "count": 10, "marks_each": 1},
+                {"question_type": "True/False", "count": 5, "marks_each": 1},
+                {"question_type": "Short Answer", "count": 5, "marks_each": 3},
+            ],
+            "difficulty_mix": {"easy_pct": 40, "medium_pct": 40, "hard_pct": 20},
+            "use_groq": True,
         },
     }
 
     with (
-        patch("app.generator.get_ollama_status", return_value=mock_ollama_status),
-        patch("app.generator.chat_json_completion", return_value=mock_json_reply),
+        patch("app.generator.get_groq_api_key", return_value="gsk_test_mock"),
+        patch("app.generator.groq_chat_json", return_value=mock_groq_questions),
     ):
         res = client.post("/api/generate-paper", json=payload)
 
     assert res.status_code == 200, res.text
     paper = res.json()
     assert paper["total_questions"] == 20
-    assert "local-ollama" in paper["generation_mode"]
+    assert "groq" in paper["generation_mode"]
+    assert paper["questions"][0]["correct_answer"] == "B. Subword units"
     assert paper["compliance"]["all_constraints_satisfied"] is True
+
+    # Ensure Groq error never crashes generation or topic sorting
+    with (
+        patch("app.generator.get_groq_api_key", return_value="gsk_test_mock"),
+        patch("app.generator.groq_chat_json", side_effect=RuntimeError("rate limit")),
+    ):
+        fallback_res = client.post("/api/generate-paper", json=payload)
+    assert fallback_res.status_code == 200, fallback_res.text
+    assert fallback_res.json()["total_questions"] == 20
+
+    unstructured_notes = (
+        "Virtual memory separates logical user addresses from physical RAM frames.\n\n"
+        "Page replacement algorithms such as LRU evict the least recently used page.\n\n"
+        "Process scheduling allocates CPU bursts among competing ready threads.\n\n"
+        "Deadlock prevention breaks circular wait by enforcing lock ordering."
+    )
+    with (
+        patch("app.pdf_parser.get_groq_api_key", return_value="gsk_test_mock"),
+        patch("app.pdf_parser.groq_chat_json", side_effect=RuntimeError("timeout")),
+    ):
+        parse_res = client.post(
+            "/api/parse-document",
+            data={"title": "OS Notes", "raw_text": unstructured_notes},
+        )
+    assert parse_res.status_code == 200, parse_res.text
+    assert len(parse_res.json()["chapters"]) >= 1
 
 
 def test_all_demo_courses_generate_clean_papers() -> None:
@@ -287,8 +336,6 @@ def test_all_demo_courses_generate_clean_papers() -> None:
                     {"question_type": "Long Answer", "count": 2, "marks_each": 10},
                 ],
                 "difficulty_mix": {"easy_pct": 30, "medium_pct": 45, "hard_pct": 25},
-                "llm_provider": "fallback",
-                "use_gemini": False,
             },
         }
         gen_res = client.post("/api/generate-paper", json=payload)

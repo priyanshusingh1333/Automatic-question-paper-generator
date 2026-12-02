@@ -59,8 +59,6 @@ def main() -> None:
         ],
         difficulty_mix=DifficultyMix(easy_pct=30, medium_pct=45, hard_pct=25),
         selected_chapters=[ch.id for ch in parsed.chapters],
-        llm_provider="fallback",
-        use_gemini=False,
     )
 
     paper = generate_question_paper(parsed.chapters, constraints)

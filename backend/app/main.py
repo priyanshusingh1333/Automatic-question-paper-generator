@@ -9,16 +9,16 @@ from fastapi.responses import Response
 
 from .exporter import export_paper_to_markdown, export_paper_to_pdf
 from .generator import generate_question_paper
-from .local_llm import get_ollama_status
+from .groq_client import get_groq_api_key, get_groq_model
 from .models import (
     DocumentParseResponse,
+    EngineStatusResponse,
     ExportRequest,
     GeneratePaperRequest,
     GeneratedPaper,
-    LLMStatusResponse,
 )
 from .pdf_parser import parse_document, parse_documents
-from .sample_course import DEMO_COURSES, SAMPLE_COURSE_TEXT, SAMPLE_COURSE_TITLE
+from .sample_course import DEMO_COURSES
 
 app = FastAPI(
     title="Automatic Question Paper Generator API",
@@ -57,13 +57,25 @@ app.add_middleware(
 
 @app.get("/")
 @app.get("/api/health")
-def health_check() -> dict[str, str]:
-    return {"status": "ok", "service": "automatic-question-paper-generator"}
+def health_check() -> dict[str, str | bool]:
+    groq_ready = bool(get_groq_api_key())
+    return {
+        "status": "ok",
+        "service": "automatic-question-paper-generator",
+        "engine": "groq+grounded-nlp" if groq_ready else "grounded-nlp",
+        "groq_configured": groq_ready,
+        "llm_required": False,
+    }
 
 
-@app.get("/api/llm-status", response_model=LLMStatusResponse)
-def llm_status(base_url: Optional[str] = Query(default=None)) -> LLMStatusResponse:
-    return LLMStatusResponse(**get_ollama_status(base_url=base_url))
+@app.get("/api/engine-status", response_model=EngineStatusResponse)
+def engine_status() -> EngineStatusResponse:
+    groq_ready = bool(get_groq_api_key())
+    return EngineStatusResponse(
+        engine="groq+grounded-nlp" if groq_ready else "grounded-nlp",
+        groq_configured=groq_ready,
+        groq_model=get_groq_model(),
+    )
 
 
 @app.get("/api/sample-courses")
@@ -86,6 +98,7 @@ def get_sample_course(course_id: str = Query(default="nlp-llms")) -> DocumentPar
     return parse_document(
         filename=f"{course['title']}.txt",
         raw_text=course["text"],
+        use_groq=False,
     )
 
 
@@ -96,8 +109,6 @@ async def parse_uploaded_document(
     raw_text: str | None = Form(default=None),
     title: str | None = Form(default=None),
     ocr_mode: str = Form(default="auto"),
-    local_base_url: str | None = Form(default=None),
-    local_model: str | None = Form(default=None),
 ) -> DocumentParseResponse:
     try:
         uploaded_items: List[UploadFile] = []
@@ -119,8 +130,6 @@ async def parse_uploaded_document(
             return parse_documents(
                 files=file_payloads,
                 ocr_mode=ocr_mode,
-                local_base_url=local_base_url,
-                local_model=local_model,
             )
 
         if raw_text and raw_text.strip():

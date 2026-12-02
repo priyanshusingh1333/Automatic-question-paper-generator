@@ -46,14 +46,13 @@ class DocumentParseResponse(BaseModel):
     warnings: List[str] = Field(default_factory=list)
 
 
-class LLMStatusResponse(BaseModel):
-    ollama_running: bool
-    ollama_url: str
-    installed_models: List[str] = Field(default_factory=list)
-    recommended_model: Optional[str] = None
-    vision_models: List[str] = Field(default_factory=list)
-    recommended_vision_model: Optional[str] = None
-    gemini_env_configured: bool = False
+class EngineStatusResponse(BaseModel):
+    engine: str = "grounded-nlp"
+    ocr_engine: str = "rapidocr-onnxruntime"
+    groq_configured: bool = False
+    groq_model: str = "openai/gpt-oss-120b"
+    llm_required: bool = False
+    status: str = "ready"
 
 
 class QuestionTypeSpec(BaseModel):
@@ -89,12 +88,7 @@ class PaperConstraints(BaseModel):
     )
     selected_chapters: List[str] = Field(default_factory=list)
     bloom_targets: Optional[Dict[str, int]] = None
-    llm_provider: Optional[str] = None  # "ollama" | "openai_compatible" | "gemini" | "fallback"
-    local_base_url: str = "http://127.0.0.1:11434"
-    local_model: str = ""
-    use_gemini: bool = True
-    gemini_model: str = "gemini-2.5-flash"
-    api_key: Optional[str] = None
+    use_groq: bool = True
     enforce_min_questions: bool = True
 
     @model_validator(mode="after")
