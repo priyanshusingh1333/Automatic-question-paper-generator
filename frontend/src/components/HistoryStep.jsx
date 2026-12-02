@@ -147,7 +147,7 @@ export default function HistoryStep({
             </button>
           </div>
 
-          <div style={{ position: "relative", minWidth: 240, flex: "0 1 320px" }}>
+          <div className="search-wrap">
             <Search
               size={14}
               style={{
@@ -183,7 +183,7 @@ export default function HistoryStep({
             No history entries match your current filter or search query.
           </div>
         ) : (
-          <table className="data-table">
+          <table className="data-table responsive-history-table">
             <thead>
               <tr>
                 <th>Task / Title</th>
@@ -199,8 +199,8 @@ export default function HistoryStep({
                   className="anim-card"
                   style={{ animationDelay: `${Math.min(idx * 35, 220)}ms` }}
                 >
-                  <td>
-                    <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 3 }}>
+                  <td data-label="Task">
+                    <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 6, marginBottom: 3 }}>
                       <span
                         className={`status-chip ${item.kind === "paper" ? "ok" : "brand"}`}
                         style={{ fontSize: "11px", padding: "2px 8px" }}
@@ -213,12 +213,12 @@ export default function HistoryStep({
                       <div style={{ fontSize: "12px", color: "var(--muted)" }}>{item.subtitle}</div>
                     )}
                   </td>
-                  <td>{item.summary}</td>
-                  <td style={{ whiteSpace: "nowrap", fontSize: "12.5px", color: "var(--muted)" }}>
+                  <td data-label="Summary">{item.summary}</td>
+                  <td data-label="Saved At" style={{ fontSize: "12.5px", color: "var(--muted)" }}>
                     <Clock size={12} style={{ verticalAlign: "middle", marginRight: 4 }} />
                     {formatTimestamp(item.updated_at || item.created_at)}
                   </td>
-                  <td>
+                  <td data-label="Actions">
                     <div className="btn-row" style={{ gap: 6 }}>
                       {item.paper && (
                         <button

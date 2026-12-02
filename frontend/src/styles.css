@@ -34,21 +34,29 @@
 
 * {
   box-sizing: border-box;
-  cursor: url("/pointer-32.png") 2 1, auto;
+  -webkit-tap-highlight-color: transparent;
 }
 
-input[type="text"],
-input[type="number"],
-textarea {
-  cursor: url("/pointer-32.png") 2 1, text;
+@media (hover: hover) and (pointer: fine) {
+  * {
+    cursor: url("/pointer-32.png") 2 1, auto;
+  }
+
+  input[type="text"],
+  input[type="number"],
+  textarea {
+    cursor: url("/pointer-32.png") 2 1, text;
+  }
 }
 
 html,
 body {
   margin: 0;
   padding: 0;
+  width: 100%;
+  max-width: 100%;
   min-height: 100vh;
-  overflow-x: hidden;
+  overflow-x: clip;
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Plus Jakarta Sans", "Segoe UI", sans-serif;
   color: var(--ink);
   line-height: 1.55;
@@ -1270,6 +1278,53 @@ select {
   gap: 10px;
 }
 
+/* Responsive Filter & Search Helpers */
+.search-wrap {
+  position: relative;
+  min-width: 220px;
+  flex: 1 1 260px;
+  max-width: 340px;
+}
+
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.55);
+}
+
+.filter-search {
+  position: relative;
+  flex: 1 1 240px;
+  min-width: 0;
+}
+
+.filter-select {
+  width: auto;
+  min-width: 145px;
+}
+
+.grid-2 > *,
+.grid-3 > *,
+.grid-4 > *,
+.split-grid > * {
+  min-width: 0;
+}
+
+.question-text,
+.answer-box,
+.excerpt-box,
+.chapter-item,
+.paper-masthead,
+.toast-item,
+.hero-title,
+.hero-sub {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
 @media (max-width: 1024px) {
   .grid-2,
   .split-grid,
@@ -1279,23 +1334,268 @@ select {
 }
 
 @media (max-width: 760px) {
-  .grid-3,
-  .grid-4 {
-    grid-template-columns: 1fr;
-  }
   .navbar {
     width: calc(100% - 20px);
     top: 8px;
+    margin-top: 8px;
+    border-radius: 20px;
   }
-  .page-shell,
+
   .navbar-inner {
-    padding: 12px 14px;
+    padding: 10px 12px;
+    gap: 10px;
   }
+
+  .brand-btn {
+    padding: 2px 4px;
+  }
+
+  .nav-right {
+    margin-left: auto;
+  }
+
+  /* 4-column iOS Segmented Dock across full width on mobile */
+  .nav-pills {
+    order: 3;
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    padding: 4px;
+    border-radius: 16px;
+  }
+
+  .nav-pill {
+    flex-direction: column;
+    gap: 3px;
+    padding: 7px 4px;
+    font-size: 11px;
+    border-radius: 12px;
+    justify-content: center;
+    text-align: center;
+  }
+
+  .nav-count {
+    position: absolute;
+    top: 3px;
+    right: 6px;
+    font-size: 9.5px;
+    padding: 0 5px;
+  }
+
+  .page-shell {
+    padding: 14px 12px calc(32px + env(safe-area-inset-bottom));
+  }
+
+  .hero-banner {
+    padding: 18px 16px;
+    border-radius: 20px;
+  }
+
+  .hero-title {
+    font-size: 1.42rem;
+  }
+
+  .card {
+    border-radius: 18px;
+    margin-bottom: 14px;
+  }
+
+  .card-header {
+    padding: 13px 15px;
+  }
+
+  .card-body {
+    padding: 15px;
+  }
+
   .paper-sheet {
-    padding: 18px;
+    padding: 16px 14px;
+    border-radius: 20px;
   }
+
+  .paper-masthead h2 {
+    font-size: 1.35rem;
+  }
+
+  .grid-3 {
+    grid-template-columns: 1fr;
+  }
+
+  /* 2x2 iOS Widget Grid for KPI stats on smartphones */
+  .grid-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .stat-box {
+    padding: 12px 13px;
+    border-radius: 15px;
+  }
+
+  .stat-value {
+    font-size: 1.32rem;
+  }
+
+  /* Prevent iOS Safari input auto-zoom */
+  .input,
+  .textarea,
+  .select {
+    font-size: 16px;
+  }
+
+  .options-list {
+    grid-template-columns: 1fr;
+  }
+
+  .search-wrap {
+    max-width: 100%;
+    width: 100%;
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+
+  .filter-search {
+    flex: 1 1 100%;
+  }
+
+  .filter-select {
+    flex: 1 1 calc(50% - 5px);
+    min-width: 0;
+  }
+
+  /* Transform History table into clean stacked iOS mobile cards */
+  .responsive-history-table {
+    border: none;
+    background: transparent;
+    backdrop-filter: none;
+    box-shadow: none;
+    overflow: visible;
+  }
+
+  .responsive-history-table thead {
+    display: none;
+  }
+
+  .responsive-history-table tbody {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .responsive-history-table tr {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 13px 14px;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.48);
+    backdrop-filter: blur(16px) saturate(180%);
+    -webkit-backdrop-filter: blur(16px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, 0.82);
+    box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+  }
+
+  .responsive-history-table td {
+    display: block;
+    padding: 0;
+    border: none;
+    width: 100%;
+  }
+
+  /* Transform Blueprint table into sleek 2x2 mobile cards */
+  .responsive-blueprint-table {
+    border: none;
+    background: transparent;
+    backdrop-filter: none;
+    box-shadow: none;
+    overflow: visible;
+  }
+
+  .responsive-blueprint-table thead {
+    display: none;
+  }
+
+  .responsive-blueprint-table tbody {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .responsive-blueprint-table tr {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    padding: 12px 13px;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.48);
+    backdrop-filter: blur(16px) saturate(180%);
+    -webkit-backdrop-filter: blur(16px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, 0.82);
+  }
+
+  .responsive-blueprint-table td {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 0;
+    border: none;
+  }
+
+  .responsive-blueprint-table td::before {
+    content: attr(data-label);
+    font-size: 10.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+  }
+
+  .responsive-blueprint-table td.bp-type-cell {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 6px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.65);
+  }
+
+  .responsive-blueprint-table td.bp-type-cell::before {
+    display: none;
+  }
+
+  .responsive-blueprint-table td.bp-sub-cell {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 2px;
+  }
+
+  .toast-stack {
+    left: 12px;
+    right: 12px;
+    bottom: max(12px, env(safe-area-inset-bottom));
+    max-width: none;
+  }
+
+  .app-footer {
+    width: calc(100% - 24px);
+    padding: 12px 15px;
+    margin-bottom: max(16px, env(safe-area-inset-bottom));
+    font-size: 12px;
+  }
+
   .hide-sm {
     display: none;
+  }
+}
+
+@media (max-width: 400px) {
+  .grid-4 {
+    grid-template-columns: 1fr;
+  }
+  .filter-select {
+    flex: 1 1 100%;
   }
 }
 

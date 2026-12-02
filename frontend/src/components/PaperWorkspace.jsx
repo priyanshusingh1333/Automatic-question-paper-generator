@@ -419,17 +419,8 @@ export default function PaperWorkspace({
             </div>
           </div>
 
-          <div
-            style={{
-              display: "flex",
-              flexWrap: "wrap",
-              gap: 10,
-              alignItems: "center",
-              paddingTop: 12,
-              borderTop: "1px solid var(--border)",
-            }}
-          >
-            <div style={{ position: "relative", flex: "1 1 240px" }}>
+          <div className="filter-bar">
+            <div className="filter-search">
               <Search
                 size={14}
                 style={{
@@ -449,8 +440,7 @@ export default function PaperWorkspace({
               />
             </div>
             <select
-              className="select"
-              style={{ width: "auto", minWidth: 145 }}
+              className="select filter-select"
               value={filterDiff}
               onChange={(e) => setFilterDiff(e.target.value)}
             >
@@ -462,8 +452,7 @@ export default function PaperWorkspace({
               ))}
             </select>
             <select
-              className="select"
-              style={{ width: "auto", minWidth: 155 }}
+              className="select filter-select"
               value={filterBloom}
               onChange={(e) => setFilterBloom(e.target.value)}
             >

@@ -200,7 +200,7 @@ export default function ConstraintsStep({
               />
             </div>
 
-            <table className="data-table">
+            <table className="data-table responsive-blueprint-table">
               <thead>
                 <tr>
                   <th>Question Type</th>
@@ -212,10 +212,10 @@ export default function ConstraintsStep({
               <tbody>
                 {constraints.question_types.map((spec, idx) => (
                   <tr key={spec.question_type}>
-                    <td>
+                    <td className="bp-type-cell" data-label="Type">
                       <strong>{spec.question_type}</strong>
                     </td>
-                    <td>
+                    <td data-label="Count">
                       <input
                         className="input"
                         type="number"
@@ -225,7 +225,7 @@ export default function ConstraintsStep({
                         onChange={(e) => updateTypeSpec(idx, "count", e.target.value)}
                       />
                     </td>
-                    <td>
+                    <td data-label="Marks Each">
                       <input
                         className="input"
                         type="number"
@@ -235,7 +235,7 @@ export default function ConstraintsStep({
                         onChange={(e) => updateTypeSpec(idx, "marks_each", e.target.value)}
                       />
                     </td>
-                    <td>
+                    <td className="bp-sub-cell" data-label="Subtotal">
                       <strong>{spec.count * spec.marks_each}</strong> Marks
                     </td>
                   </tr>
