@@ -1,4 +1,4 @@
-# Automatic Question Paper Generator
+clea# Automatic Question Paper Generator
 
 A full-stack **React + FastAPI** web application that parses uploaded course material (**text & scanned PDFs**, **Images / page photos** `PNG/JPG/WEBP`, TXT, Markdown, or pasted text), enforces strict exam constraints (`>= 20` questions, exact marks, difficulty mix, question types, and chapter selection), and generates a structured, editable, exportable question paper with **Answer Key**, **Marking Schemes**, **Source Grounding Excerpts**, and **Bloom's Taxonomy Tagging** per question — powered by a **Local LLM (Ollama / LM Studio — no API key required)** with offline **Grounded NLP** fallback.
 

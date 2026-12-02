@@ -1,4 +1,15 @@
-const API_BASE = "/api";
+const DEFAULT_PROD_API_URL =
+  "https://automatic-question-paper-generator-5et6.onrender.com/api";
+
+function resolveApiBase() {
+  const raw = (import.meta.env.VITE_API_BASE_URL || "").trim().replace(/\/+$/, "");
+  if (raw) {
+    return raw.endsWith("/api") ? raw : `${raw}/api`;
+  }
+  return import.meta.env.DEV ? "/api" : DEFAULT_PROD_API_URL;
+}
+
+const API_BASE = resolveApiBase();
 
 async function handleResponse(res) {
   if (!res.ok) {
